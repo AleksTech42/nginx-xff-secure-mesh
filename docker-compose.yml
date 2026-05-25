@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  # Входной Nginx №1 (доступен на порту 8081)
+  nginx-entry-1:
+    image: nginx:alpine
+    container_name: nginx-entry-1
+    volumes:
+      - ./nginx_configs/entry.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8081:80"
+    networks:
+      - test_net
+
+  # Входной Nginx №2 (доступен на порту 8082)
+  nginx-entry-2:
+    image: nginx:alpine
+    container_name: nginx-entry-2
+    volumes:
+      - ./nginx_configs/entry.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8082:80"
+    networks:
+      - test_net
+
+  # Внутренний Nginx (цепочка). Порты наружу не торчат, доступен только внутри Docker сети
+  nginx-internal:
+    image: nginx:alpine
+    container_name: nginx-internal
+    volumes:
+      - ./nginx_configs/internal.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - test_net
+
+  # Наше веб-приложение, которое покажет заголовки
+  app:
+    image: traefik/whoami
+    container_name: web-app
+    networks:
+      - test_net
+
+networks:
+  test_net:
+    driver: bridge
